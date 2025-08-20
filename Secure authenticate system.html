@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Authentication System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1a1a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .form-container {
+            padding: 40px;
+            position: relative;
+            animation: slideIn 0.5s ease;
+        }
+
+        .form-toggle {
+            display: flex;
+            margin-bottom: 30px;
+            background: rgba(30, 60, 114, 0.1);
+            border-radius: 10px;
+            padding: 4px;
+            border: 1px solid rgba(30, 60, 114, 0.2);
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #4a5568;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(30, 60, 114, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(30, 60, 114, 0.2);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(248, 250, 252, 0.8);
+            color: #2d3748;
+        }
+
+        .form-group input::placeholder {
+            color: #718096;
+            opacity: 1;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .form-group input:focus::placeholder {
+            opacity: 0.7;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1a1a2e 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .submit-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .submit-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover:before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 60, 114, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+            font-size: 14px;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .success {
+            background: #efe;
+            color: #363;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #363;
+            font-size: 14px;
+            animation: slideDown 0.5s ease;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .dashboard {
+            text-align: center;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .dashboard h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.05) 0%, rgba(42, 82, 152, 0.1) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(30, 60, 114, 0.1);
+        }
+
+        .user-info p {
+            margin: 10px 0;
+            font-size: 16px;
+            color: #4a5568;
+        }
+
+        .user-info strong {
+            color: #1e3c72;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .strength-meter {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 8px;
+            background: #e1e8ed;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-weak { background: #dc3545; width: 25%; }
+        .strength-fair { background: #fd7e14; width: 50%; }
+        .strength-good { background: #ffc107; width: 75%; }
+        .strength-strong { background: #28a745; width: 100%; }
+
+        .strength-text {
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .loading {
+            position: relative;
+            pointer-events: none;
+        }
+
+        .loading:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                max-width: calc(100vw - 20px);
+            }
+            
+            .form-container {
+                padding: 30px 20px;
+            }
+            
+            .form-group input {
+                padding: 12px;
+                font-size: 16px;
+            }
+            
+            .submit-btn {
+                padding: 12px;
+                font-size: 16px;
+            }
+            
+            .toggle-btn {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .form-container {
+                padding: 25px 15px;
+            }
+            
+            .container {
+                border-radius: 15px;
+            }
+        }
+
+        .demo-info {
+            background: rgba(30, 60, 114, 0.1);
+            color: #1a365d;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-left: 4px solid #2a5298;
+            border: 1px solid rgba(30, 60, 114, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login/Signup Forms -->
+        <div id="authForms" class="form-container">
+            <div class="demo-info">
+                <strong>🧪 Testing Guide:</strong> Complete authentication system ready for testing!
+                <br><br>
+                <strong>🔑 Demo Login:</strong> demo@example.com / demo123
+                <br>
+                <strong>📋 Test Scenarios:</strong>
+                <br>• Try invalid emails, weak passwords, mismatched passwords
+                <br>• Test existing user signup, empty fields
+                <br>• Login with wrong credentials, access dashboard after login
+                <br>• Check all error messages and success notifications
+            </div>
+
+            <div class="form-toggle">
+                <button class="toggle-btn active" onclick="showLogin()">Login</button>
+                <button class="toggle-btn" onclick="showSignup()">Sign Up</button>
+            </div>
+
+            <div id="errorMessage" class="error hidden"></div>
+            <div id="successMessage" class="success hidden"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email or Username</label>
+                    <input type="text" 
+                           id="loginEmail" 
+                           name="email" 
+                           placeholder="Enter your email or username"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" 
+                           id="loginPassword" 
+                           name="password" 
+                           placeholder="Enter your password"
+                           required>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <span>Login</span>
+                </button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label for="signupUsername">Username</label>
+                    <input type="text" 
+                           id="signupUsername" 
+                           name="username" 
+                           placeholder="Choose a username (min. 3 characters)"
+                           required 
+                           minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" 
+                           id="signupEmail" 
+                           name="email" 
+                           placeholder="Enter your email address"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" 
+                           id="signupPassword" 
+                           name="password" 
+                           placeholder="Create a strong password (min. 6 characters)"
+                           required 
+                           minlength="6" 
+                           onkeyup="checkPasswordStrength(this.value)">
+                    <div class="strength-meter">
+                        <div id="strengthBar" class="strength-bar"></div>
+                    </div>
+                    <div id="strengthText" class="strength-text"></div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" 
+                           id="confirmPassword" 
+                           name="confirm_password" 
+                           placeholder="Re-enter your password"
+                           required>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <span>Create Account</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Dashboard (shown after login) -->
+        <div id="dashboard" class="dashboard hidden">
+            <h2>🎉 Welcome to Your Protected Dashboard!</h2>
+            <div class="user-info">
+                <p><strong>👤 Username:</strong> <span id="dashboardUsername"></span></p>
+                <p><strong>📧 Email:</strong> <span id="dashboardEmail"></span></p>
+                <p><strong>🕐 Login Time:</strong> <span id="loginTime"></span></p>
+                <p><strong>📅 Member Since:</strong> <span id="memberSince"></span></p>
+                <p><strong>🔐 Status:</strong> <span style="color: #28a745; font-weight: bold;">Authenticated & Protected</span></p>
+            </div>
+            
+            <div class="protected-content">
+                <h3 style="color: #1e3c72; margin: 20px 0;">🛡️ Protected Content Area</h3>
+                <p style="color: #4a5568; margin-bottom: 20px;">This content is only visible to authenticated users. You successfully accessed a protected page!</p>
+                
+                <div style="background: rgba(40, 167, 69, 0.1); padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #28a745;">
+                    <strong style="color: #28a745;">✅ Access Granted:</strong> You are viewing protected dashboard content that requires authentication.
+                </div>
+            </div>
+            
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+    </div>
+
+    <script>
+        // Demo data storage (simulates database)
+        let users = JSON.parse(localStorage.getItem('users') || '[]');
+        let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        // Initialize with demo users for comprehensive testing
+        if (users.length === 0) {
+            users.push(
+                {
+                    id: 1,
+                    username: 'demo',
+                    email: 'demo@example.com',
+                    password: hashPassword('demo123'),
+                    created_at: new Date('2024-01-01').toISOString()
+                },
+                {
+                    id: 2,
+                    username: 'testuser',
+                    email: 'test@test.com',
+                    password: hashPassword('Test123!'),
+                    created_at: new Date('2024-06-15').toISOString()
+                }
+            );
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Check if user is already logged in
+        if (currentUser) {
+            showDashboard();
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('signupForm').classList.add('hidden');
+            document.querySelectorAll('.toggle-btn')[0].classList.add('active');
+            document.querySelectorAll('.toggle-btn')[1].classList.remove('active');
+            hideMessages();
+        }
+
+        function showSignup() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('signupForm').classList.remove('hidden');
+            document.querySelectorAll('.toggle-btn')[0].classList.remove('active');
+            document.querySelectorAll('.toggle-btn')[1].classList.add('active');
+            hideMessages();
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+            
+            // Scroll to error message
+            errorDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.classList.remove('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+        }
+
+        function checkPasswordStrength(password) {
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            let strength = 0;
+            let strengthLabel = '';
+
+            if (password.length === 0) {
+                strengthBar.className = 'strength-bar';
+                strengthText.textContent = '';
+                return;
+            }
+
+            // Check password criteria
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            // Update strength bar and text
+            strengthBar.className = 'strength-bar';
+            if (strength <= 2) {
+                strengthBar.classList.add('strength-weak');
+                strengthLabel = 'Weak';
+                strengthText.style.color = '#dc3545';
+            } else if (strength === 3) {
+                strengthBar.classList.add('strength-fair');
+                strengthLabel = 'Fair';
+                strengthText.style.color = '#fd7e14';
+            } else if (strength === 4) {
+                strengthBar.classList.add('strength-good');
+                strengthLabel = 'Good';
+                strengthText.style.color = '#ffc107';
+            } else {
+                strengthBar.classList.add('strength-strong');
+                strengthLabel = 'Strong';
+                strengthText.style.color = '#28a745';
+            }
+
+            strengthText.textContent = `Password strength: ${strengthLabel}`;
+        }
+
+        function hashPassword(password) {
+            // Simple hash function for demo (use proper bcrypt in PHP)
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString(16);
+        }
+
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function handleSignup(event) {
+            event.preventDefault();
+            
+            const button = event.target.querySelector('.submit-btn');
+            button.classList.add('loading');
+            
+            setTimeout(() => {
+                const username = document.getElementById('signupUsername').value.trim();
+                const email = document.getElementById('signupEmail').value.trim();
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                // 1⃣ Validate inputs (empty fields, email format, password match)
+                if (!username || !email || !password || !confirmPassword) {
+                    button.classList.remove('loading');
+                    showError('❌ All fields are required! Please fill in all the fields.');
+                    return;
+                }
+
+                if (username.length < 3) {
+                    button.classList.remove('loading');
+                    showError('❌ Username must be at least 3 characters long!');
+                    return;
+                }
+
+                // Email format validation
+                if (!validateEmail(email)) {
+                    button.classList.remove('loading');
+                    showError('❌ Please enter a valid email address! Example: user@domain.com');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    button.classList.remove('loading');
+                    showError('❌ Password must be at least 6 characters long!');
+                    return;
+                }
+
+                // Password match validation
+                if (password !== confirmPassword) {
+                    button.classList.remove('loading');
+                    showError('❌ Passwords do not match! Please ensure both password fields are identical.');
+                    return;
+                }
+
+                // Password strength validation
+                if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
+                    button.classList.remove('loading');
+                    showError('❌ Password must contain at least one uppercase letter, one lowercase letter, and one number!');
+                    return;
+                }
+
+                // 2⃣ Check if email/username already exists
+                const existingEmailUser = users.find(u => u.email === email);
+                if (existingEmailUser) {
+                    button.classList.remove('loading');
+                    showError('❌ An account with this email already exists! Please use a different email or try logging in.');
+                    return;
+                }
+
+                const existingUsernameUser = users.find(u => u.username === username);
+                if (existingUsernameUser) {
+                    button.classList.remove('loading');
+                    showError('❌ This username is already taken! Please choose a different username.');
+                    return;
+                }
+
+                // 3⃣ Hash passwords & 4⃣ Insert user data into database (simulated)
+                const newUser = {
+                    id: Date.now(),
+                    username,
+                    email,
+                    password: hashPassword(password),
+                    created_at: new Date().toISOString()
+                };
+
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+
+                button.classList.remove('loading');
+                
+                // 5⃣ Show success message
+                showSuccess('🎉 Account created successfully! Your account has been registered. You can now login with your credentials.');
+                
+                // Clear form and switch to login
+                document.getElementById('signupForm').reset();
+                document.getElementById('strengthBar').className = 'strength-bar';
+                document.getElementById('strengthText').textContent = '';
+                setTimeout(showLogin, 2500);
+            }, 1000);
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const button = event.target.querySelector('.submit-btn');
+            button.classList.add('loading');
+            
+            setTimeout(() => {
+                const emailOrUsername = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+
+                // 1⃣ Validate input fields (empty fields)
+                if (!emailOrUsername || !password) {
+                    button.classList.remove('loading');
+                    showError('❌ Please fill in all fields! Both email/username and password are required.');
+                    return;
+                }
+
+                if (emailOrUsername.length < 3) {
+                    button.classList.remove('loading');
+                    showError('❌ Please enter a valid username or email address!');
+                    return;
+                }
+
+                // 2⃣ Retrieve user data from database (simulated)
+                const user = users.find(u => 
+                    u.email === emailOrUsername || u.username === emailOrUsername
+                );
+
+                if (!user) {
+                    button.classList.remove('loading');
+                    showError('❌ No account found with this username or email! Please check your credentials or create a new account.');
+                    return;
+                }
+
+                // 3⃣ Verify password (simulated - in PHP use password_verify())
+                const hashedInputPassword = hashPassword(password);
+                if (user.password !== hashedInputPassword) {
+                    button.classList.remove('loading');
+                    showError('❌ Incorrect password! Please check your password and try again.');
+                    return;
+                }
+
+                button.classList.remove('loading');
+
+                // 4⃣ Start session and create user session data
+                currentUser = {
+                    id: user.id,
+                    username: user.username,
+                    email: user.email,
+                    loginTime: new Date().toLocaleString(),
+                    memberSince: new Date(user.created_at).toLocaleDateString()
+                };
+
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Show success and redirect to dashboard
+                showSuccess('✅ Login successful! Redirecting to your protected dashboard...');
+                setTimeout(showDashboard, 1500);
+            }, 1000);
+        }
+
+        function showDashboard() {
+            document.getElementById('authForms').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            // Populate dashboard
+            document.getElementById('dashboardUsername').textContent = currentUser.username;
+            document.getElementById('dashboardEmail').textContent = currentUser.email;
+            document.getElementById('loginTime').textContent = currentUser.loginTime;
+            document.getElementById('memberSince').textContent = currentUser.memberSince;
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('authForms').classList.remove('hidden');
+            
+            // Clear forms
+            document.getElementById('loginForm').reset();
+            document.getElementById('signupForm').reset();
+            document.getElementById('strengthBar').className = 'strength-bar';
+            document.getElementById('strengthText').textContent = '';
+            
+            showLogin();
+            showSuccess('👋 Logged out successfully!');
+        }
+
+        // Form enhancement: Real-time validation
+        document.getElementById('signupEmail').addEventListener('blur', function() {
+            const email = this.value.trim();
+            if (email && !validateEmail(email)) {
+                this.style.borderColor = '#dc3545';
+            } else {
+                this.style.borderColor = '#e1e8ed';
+            }
+        });
+
+        document.getElementById('confirmPassword').addEventListener('keyup', function() {
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword && password !== confirmPassword) {
+                this.style.borderColor = '#dc3545';
+            } else {
+                this.style.borderColor = '#e1e8ed';
+            }
+        });
+    </script>
+</body>
+</html>
